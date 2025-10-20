@@ -1605,13 +1605,6 @@ class Generator(metaclass=_Generator):
         root_properties = []
         with_properties = []
 
-        for p in expression.expressions:
-            p_loc = self.PROPERTIES_LOCATION[p.__class__]
-            if p_loc == exp.Properties.Location.POST_WITH:
-                with_properties.append(p)
-            elif p_loc == exp.Properties.Location.POST_SCHEMA:
-                root_properties.append(p)
-
         root_props = self.root_properties(exp.Properties(expressions=root_properties))
         with_props = self.with_properties(exp.Properties(expressions=with_properties))
 
