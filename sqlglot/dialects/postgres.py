@@ -499,7 +499,7 @@ class Postgres(Dialect):
 
             return this
 
-    class Generator(generator.Generator):
+    class Generator():
         SINGLE_STRING_INTERVAL = True
         RENAME_TABLE_WITH_DB = False
         LOCKING_READS_SUPPORTED = True
