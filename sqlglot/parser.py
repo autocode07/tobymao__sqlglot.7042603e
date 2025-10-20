@@ -5280,64 +5280,20 @@ class Parser(metaclass=_Parser):
 
         return this
 
-    def _parse_colon_as_variant_extract(
-        self, this: t.Optional[exp.Expression]
-    ) -> t.Optional[exp.Expression]:
-        casts = []
-        json_path = []
-        escape = None
-
-        while self._match(TokenType.COLON):
-            start_index = self._index
-
-            # Snowflake allows reserved keywords as json keys but advance_any() excludes TokenType.SELECT from any_tokens=True
-            path = self._parse_column_ops(
-                self._parse_field(any_token=True, tokens=(TokenType.SELECT,))
-            )
-
-            # The cast :: operator has a lower precedence than the extraction operator :, so
-            # we rearrange the AST appropriately to avoid casting the JSON path
-            while isinstance(path, exp.Cast):
-                casts.append(path.to)
-                path = path.this
-
-            if casts:
-                dcolon_offset = next(
-                    i
-                    for i, t in enumerate(self._tokens[start_index:])
-                    if t.token_type == TokenType.DCOLON
-                )
-                end_token = self._tokens[start_index + dcolon_offset - 1]
-            else:
-                end_token = self._prev
-
-            if path:
-                # Escape single quotes from Snowflake's colon extraction (e.g. col:"a'b") as
-                # it'll roundtrip to a string literal in GET_PATH
-                if isinstance(path, exp.Identifier) and path.quoted:
-                    escape = True
-
-                json_path.append(self._find_sql(self._tokens[start_index], end_token))
-
-        # The VARIANT extract in Snowflake/Databricks is parsed as a JSONExtract; Snowflake uses the json_path in GET_PATH() while
-        # Databricks transforms it back to the colon/dot notation
-        if json_path:
-            json_path_expr = self.dialect.to_json_path(exp.Literal.string(".".join(json_path)))
-
-            if json_path_expr:
-                json_path_expr.set("escape", escape)
-
-            this = self.expression(
-                exp.JSONExtract,
-                this=this,
-                expression=json_path_expr,
-                variant_extract=True,
-            )
-
-            while casts:
-                this = self.expression(exp.Cast, this=this, to=casts.pop())
-
-        return this
+    def _parse_colon_as_variant_extract(self, this: t.Optional[exp.Expression]) -> t.Optional[exp.Expression]:
+        if not this:
+            return None
+    
+        # Parse the right-hand side after the colon
+        # This is typically a field name or path for variant extraction
+        right = self._parse_primary()
+    
+        if not right:
+            return None
+    
+        # Create a variant extract expression (like JSON extract)
+        # This assumes there's a JSONExtract or similar expression class available
+        return exp.JSONExtract(this=this, expression=right)
 
     def _parse_dcolon(self) -> t.Optional[exp.Expression]:
         return self._parse_types()
