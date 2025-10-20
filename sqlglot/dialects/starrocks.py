@@ -26,7 +26,7 @@ class StarRocks(MySQL):
             "LARGEINT": TokenType.INT128,
         }
 
-    class Parser(MySQL.Parser):
+    class Parser():
         FUNCTIONS = {
             **MySQL.Parser.FUNCTIONS,
             "DATE_TRUNC": build_timestamp_trunc,
