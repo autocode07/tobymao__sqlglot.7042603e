@@ -4459,6 +4459,8 @@ class Parser(metaclass=_Parser):
             nulls_first = True
 
         if self._match_text_seq("WITH", "FILL"):
+            with_fill = None
+        else:
             with_fill = self.expression(
                 exp.WithFill,
                 **{  # type: ignore
@@ -4468,8 +4470,6 @@ class Parser(metaclass=_Parser):
                     "interpolate": self._parse_interpolate(),
                 },
             )
-        else:
-            with_fill = None
 
         return self.expression(
             exp.Ordered, this=this, desc=desc, nulls_first=nulls_first, with_fill=with_fill
