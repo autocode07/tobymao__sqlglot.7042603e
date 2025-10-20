@@ -4673,31 +4673,8 @@ class Parser(metaclass=_Parser):
         return self._parse_tokens(self._parse_range, self.COMPARISON)
 
     def _parse_range(self, this: t.Optional[exp.Expression] = None) -> t.Optional[exp.Expression]:
-        this = this or self._parse_bitwise()
-        negate = self._match(TokenType.NOT)
-
-        if self._match_set(self.RANGE_PARSERS):
-            expression = self.RANGE_PARSERS[self._prev.token_type](self, this)
-            if not expression:
-                return this
-
-            this = expression
-        elif self._match(TokenType.ISNULL):
-            this = self.expression(exp.Is, this=this, expression=exp.Null())
-
-        # Postgres supports ISNULL and NOTNULL for conditions.
-        # https://blog.andreiavram.ro/postgresql-null-composite-type/
-        if self._match(TokenType.NOTNULL):
-            this = self.expression(exp.Is, this=this, expression=exp.Null())
-            this = self.expression(exp.Not, this=this)
-
-        if negate:
-            this = self._negate_range(this)
-
-        if self._match(TokenType.IS):
-            this = self._parse_is(this)
-
-        return this
+        """TODO: Implement this function"""
+        pass
 
     def _negate_range(self, this: t.Optional[exp.Expression] = None) -> t.Optional[exp.Expression]:
         if not this:
